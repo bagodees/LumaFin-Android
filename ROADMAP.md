@@ -37,6 +37,7 @@ Status: 1.2.0 released on GitHub October 30, 2026 (alphas 1 to 3 before it). Pla
 ### Fixed
 
 - [x] Play on listed other users' devices for server admins; it now lists only the signed-in user's own devices (October 28)
+- [x] My Requests could show an "Unknown" card with no artwork when SeerrFin sends a request without its title or images. Those requests now take the title, year and artwork from Seerr's details for the title. Brought over from the TV app's shared `core` on November 2; not yet checked on a device or released
 
 ## Later
 
