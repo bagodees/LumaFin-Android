@@ -1,6 +1,8 @@
 package io.github.bagodees.lumafin.mobile.data
 
 import android.content.Context
+import io.github.bagodees.lumafin.mobile.ui.theme.AccentColor
+import java.util.UUID
 
 /** The phone app's own settings, kept on the device. */
 class AppSettings(context: Context) {
@@ -25,4 +27,10 @@ class AppSettings(context: Context) {
 	var downloadQuality: DownloadQuality
 		get() = runCatching { DownloadQuality.valueOf(prefs.getString("download_quality", null).orEmpty()) }.getOrDefault(DownloadQuality.ORIGINAL)
 		set(value) = prefs.edit().putString("download_quality", value.name).apply()
+
+	/** The accent color, chosen by each Jellyfin user on this device. */
+	fun accent(userId: UUID): AccentColor =
+		runCatching { AccentColor.valueOf(prefs.getString("accent_$userId", null).orEmpty()) }.getOrDefault(AccentColor.LUMAFIN)
+
+	fun setAccent(userId: UUID, accent: AccentColor) = prefs.edit().putString("accent_$userId", accent.name).apply()
 }

@@ -251,7 +251,7 @@ private fun EpisodeRow(application: LumaFinApplication, api: ApiClient, episode:
 				modifier = Modifier.align(Alignment.Center).size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).padding(8.dp),
 			)
 			val progress = episode.userData?.playedPercentage?.toFloat()?.div(100f)
-			if (progress != null && progress > 0f) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(progress).height(3.dp).background(LumaFinColors.Cyan))
+			if (progress != null && progress > 0f) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(progress).height(3.dp).background(LumaFinColors.Accent))
 		}
 		Column(Modifier.padding(start = 14.dp).weight(1f)) {
 			Text(

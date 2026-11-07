@@ -141,7 +141,7 @@ private fun UserTile(name: String, initials: String = name.take(1).uppercase(), 
 		modifier = Modifier.width(88.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
 	) {
 		Box(contentAlignment = Alignment.Center, modifier = Modifier.size(72.dp).clip(CircleShape).background(LumaFinColors.Raised)) {
-			Text(initials, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = LumaFinColors.Cyan)
+			Text(initials, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = LumaFinColors.Accent)
 		}
 		Spacer(Modifier.height(8.dp))
 		Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -207,7 +207,7 @@ private fun QuickConnectStep(step: SignInStep.QuickConnect, viewModel: SignInVie
 				fontSize = 44.sp,
 				fontWeight = FontWeight.Bold,
 				letterSpacing = 8.sp,
-				color = LumaFinColors.Cyan,
+				color = LumaFinColors.Accent,
 				modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(LumaFinColors.Raised).padding(horizontal = 28.dp, vertical = 16.dp),
 			)
 			Spacer(Modifier.height(16.dp))

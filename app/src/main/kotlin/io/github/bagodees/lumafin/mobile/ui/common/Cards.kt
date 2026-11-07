@@ -68,14 +68,14 @@ fun MediaCard(
 			AsyncImage(model = image, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
 			if (progress != null && progress > 0f) {
 				Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = 0.5f))) {
-					Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(LumaFinColors.Cyan))
+					Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(LumaFinColors.Accent))
 				}
 			}
 			if (badge != null) Text(
 				badge,
 				style = MaterialTheme.typography.labelSmall,
 				color = LumaFinColors.Background,
-				modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(LumaFinColors.Cyan).padding(horizontal = 6.dp, vertical = 2.dp),
+				modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(LumaFinColors.Accent).padding(horizontal = 6.dp, vertical = 2.dp),
 			)
 		}
 		Text(

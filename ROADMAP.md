@@ -41,6 +41,13 @@ From November 2 every LumaFin platform ships the same version number, so the nex
 - [x] Play on listed other users' devices for server admins; it now lists only the signed-in user's own devices (October 28)
 - [x] My Requests could show an "Unknown" card with no artwork when SeerrFin sends a request without its title or images. Those requests now take the title, year and artwork from Seerr's details for the title. Brought over from the TV app's shared `core` on November 2; not yet checked on a device or released
 
+## 1.3
+
+Every LumaFin platform ships 1.3 together. The accent color was added on November 7 at the owner's request,
+ahead of the remaining 1.2 items (an approved exception to the roadmap order).
+
+1. [x] Accent color ([TV #90](https://github.com/bagodees/LumaFin-AndroidTV/issues/90)), matching the TV app: LumaFin cyan (default), Violet, Mint, Amber or Rose, picked with swatches in Settings and kept for each Jellyfin user on the device. The accent shows on buttons, chips, navigation, progress and seek bars, badges, switches and highlighted text, and the backgrounds, panels, cards and grey text take its hue at the same darkness (cyan keeps the original navy). Selected stays purple, or cyan with Violet. No backup or sync yet; the phone app doesn't have them. Not decided: swatches in first-run setup. Not yet checked on a device
+
 ## Later
 
 - iPhone, iPad and Apple TV apps will get their own repository.

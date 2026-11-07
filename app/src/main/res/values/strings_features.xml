@@ -95,6 +95,13 @@
     <string name="downloads_empty">Nothing downloaded yet. Open a movie or episode and tap Download to watch it without a connection.</string>
     <string name="settings_download_wifi_only">Download only on Wi-Fi</string>
     <string name="settings_download_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data. Applies to new downloads.</string>
+    <string name="settings_accent">Accent color</string>
+    <string name="settings_accent_description">The color for buttons, progress and highlights, and the tint of the whole app.</string>
+    <string name="accent_lumafin">LumaFin</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_mint">Mint</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_rose">Rose</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
 

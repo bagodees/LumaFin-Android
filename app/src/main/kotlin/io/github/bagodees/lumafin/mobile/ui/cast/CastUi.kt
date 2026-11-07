@@ -115,10 +115,10 @@ fun CastBar(application: LumaFinApplication, modifier: Modifier = Modifier) {
 	val current = state ?: return
 	Column(modifier.fillMaxWidth().background(LumaFinColors.Surface)) {
 		if (current.durationMs > 0) Box(Modifier.fillMaxWidth().height(2.dp).background(LumaFinColors.Raised)) {
-			Box(Modifier.fillMaxWidth((current.positionMs.toFloat() / current.durationMs).coerceIn(0f, 1f)).height(2.dp).background(LumaFinColors.Cyan))
+			Box(Modifier.fillMaxWidth((current.positionMs.toFloat() / current.durationMs).coerceIn(0f, 1f)).height(2.dp).background(LumaFinColors.Accent))
 		}
 		Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-			Icon(painterResource(R.drawable.ic_cast), contentDescription = null, tint = LumaFinColors.Cyan)
+			Icon(painterResource(R.drawable.ic_cast), contentDescription = null, tint = LumaFinColors.Accent)
 			Column(Modifier.weight(1f).padding(start = 12.dp)) {
 				Text(current.title ?: stringResource(R.string.casting_connected_to, current.device.name), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
 				Text(

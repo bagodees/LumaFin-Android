@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -32,6 +34,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerControlView
+import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.PlayerView
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
@@ -144,11 +147,16 @@ class PlayerActivity : ComponentActivity() {
 		}
 		tabletopPanel = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
-			setBackgroundColor(0xFF080D1C.toInt())
+			setBackgroundColor(LumaFinColors.Background.toArgb())
 			gravity = Gravity.CENTER_HORIZONTAL
 			addView(tabletopTitle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 			addView(tabletopControls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 			visibility = android.view.View.GONE
+		}
+		// The seek bars follow the accent color
+		for (bar in listOf(playerView, tabletopControls).mapNotNull { it.findViewById<DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress) }) {
+			bar.setPlayedColor(LumaFinColors.Accent.toArgb())
+			bar.setScrubberColor(LumaFinColors.Accent.toArgb())
 		}
 		setContentView(FrameLayout(this).apply {
 			setBackgroundColor(Color.BLACK)

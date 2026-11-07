@@ -6,6 +6,8 @@ import io.github.bagodees.lumafin.mobile.data.CastManager
 import io.github.bagodees.lumafin.mobile.data.DownloadRepository
 import io.github.bagodees.lumafin.mobile.data.SessionRepository
 import io.github.bagodees.lumafin.mobile.telemetry.CrashServer
+import io.github.bagodees.lumafin.mobile.ui.theme.AccentColor
+import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,6 +34,9 @@ class LumaFinApplication : Application() {
 		CrashServer.init(this)
 		sessions = SessionRepository(this)
 		settings = AppSettings(this)
+		// The signed-in user's accent color; LumaFin cyan while signed out
+		sessions.session.value?.let { LumaFinColors.accent = settings.accent(it.userId) }
+		appScope.launch { sessions.session.collect { LumaFinColors.accent = it?.let { settings.accent(it.userId) } ?: AccentColor.LUMAFIN } }
 		downloads = DownloadRepository(this, sessions, settings, appScope)
 		cast = CastManager(this, sessions, appScope)
 		// Resume points saved while offline go to the server once it can be reached
