@@ -4,7 +4,7 @@ The TV app (Android TV, Google TV and Fire TV) lives in its own repository,
 [LumaFin-AndroidTV](https://github.com/bagodees/LumaFin-AndroidTV), with its own roadmap. This app was
 started there on October 28, 2026 and moved here the same day so each app has its own code, releases and plans.
 
-**Current version: 1.2 (alpha).** TV fixes stay first; this app runs alongside the TV versions.
+**Current version: 1.3 (alpha).** TV fixes stay first; this app runs alongside the TV versions.
 
 ## Ground rules
 
@@ -46,12 +46,16 @@ From November 2 every LumaFin platform ships the same version number, so the nex
 Every LumaFin platform ships 1.3 together. The accent color was added on November 7 at the owner's request,
 ahead of the remaining 1.2 items (an approved exception to the roadmap order).
 
+Status: all six items built and unit-tested. 1.3.0-alpha.1 (version code 1,001,030,001) built locally as a
+test build on November 8, not published. The signed-in emulator checks for items 4 to 6 are still to do: the
+emulator stopped booting on November 8, and they wait for a restart or the owner's phone.
+
 1. [x] Accent color ([TV #90](https://github.com/bagodees/LumaFin-AndroidTV/issues/90)), matching the TV app: LumaFin cyan (default), Violet, Mint, Amber or Rose, picked with swatches in Settings and kept for each Jellyfin user on the device. The accent shows on buttons, chips, navigation, progress and seek bars, badges, switches and highlighted text, and the backgrounds, panels, cards and grey text take its hue at the same darkness (cyan keeps the original navy). Selected stays purple, or cyan with Violet. No backup or sync yet; the phone app doesn't have them. Not decided: swatches in first-run setup. Checked on the phone emulator November 7
 2. [x] "Fits tonight" ([TV #87](https://github.com/bagodees/LumaFin-AndroidTV/issues/87)), the TV design the owner approved, with the same picking rules: a "Fits tonight" button at the top of Home opens time choices (30 min to 3 hours, or "Until" a time in 15-minute steps, remembered per user) and up to 12 titles in three groups (finish what you started, your next episode, something new) with the reason and the time each would end. Tap plays ("2 episodes fit" plays exactly those episodes back to back); a long press opens the title. Optional "Fits in an hour" Home row, off by default, turned on in Settings. Checked on the phone emulator November 7; playing a "2 episodes fit" card not yet checked
 3. [x] Guided first-run setup ([TV #88](https://github.com/bagodees/LumaFin-AndroidTV/issues/88)), the TV design the owner approved, adapted to the phone. A fresh install walks through "Step N of 4": find your server (servers on this network fill in, with a plain note and Search again when none answer within 5 seconds), Who's watching? (skipped when the server shows one user or none), sign in (opens on the Quick Connect code, a password one button away, and the password screen straight away when Quick Connect is off) and Make it yours (accent color, autoplay and Wi-Fi-only downloads, Skip first, then a 3-card tour). Connection problems are explained in plain words, judged per address the same way as the TV app. Anyone already signed in sees nothing new; Settings > Setup guide reopens Make it yours. Checked on the phone emulator November 7 with a fresh install; not checked: Who's watching on a server that shows its users, and step 4 straight after a guided sign-in (needs a Quick Connect approval)
 4. [x] Choose how library pages open ([TV #114](https://github.com/bagodees/LumaFin-AndroidTV/issues/114)), the sort version the owner approved for the phone: Settings > Libraries open on (A–Z, Recently Added, Newest or Top Rated), per user; the sort chips on a library still change it there
 5. [x] Optional theme music ([TV #99](https://github.com/bagodees/LumaFin-AndroidTV/issues/99)), off by default as the owner approved: Settings > Theme music plays a movie's or show's theme song from the server once, quietly, on its page. It stops when the page closes and pauses when the app leaves the screen; it never starts over other audio or while casting, takes no audio focus and reports nothing to the server
-6. [ ] PIN lock for switching users ([TV #98](https://github.com/bagodees/LumaFin-AndroidTV/issues/98)): needs switching between signed-in users first, which the phone app doesn't have; suggested for 1.4
+6. [x] Switch users and lock them with a PIN ([TV #98](https://github.com/bagodees/LumaFin-AndroidTV/issues/98)), with the minimal user switching the owner approved: several Jellyfin users stay signed in on the device, Settings > Sign-in and users switches, adds or signs out one user, and "Who's watching?" opens when nobody is in use. Each user can set a 4-digit PIN, asked before switching to them, opening the app as them, or opening Sign-in and users; 5 wrong tries wait 30 seconds, and Forgot PIN removes it after the user's Jellyfin password or a Quick Connect approval as that user. The PIN is kept only as a salted hash and left out of backups; it keeps family members apart and isn't strong security. Each user gets fresh screens on a switch. Unit-tested; not yet checked on the emulator
 
 ## Later
 
