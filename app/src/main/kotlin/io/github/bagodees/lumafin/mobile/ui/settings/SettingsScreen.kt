@@ -92,6 +92,9 @@ fun SettingsScreen(application: LumaFinApplication) {
 					wifiOnly = it; settings.downloadWifiOnly = it
 				}
 			}
+			OutlinedButton(onClick = { application.setup.showPersonalize(fromSettings = true) }, modifier = Modifier.padding(top = 20.dp)) {
+				Text(stringResource(R.string.settings_setup_guide))
+			}
 			Text(
 				stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
 				style = MaterialTheme.typography.bodySmall,

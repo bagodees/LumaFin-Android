@@ -44,4 +44,9 @@ class AppSettings(context: Context) {
 	var fitsRow: Boolean
 		get() = prefs.getBoolean("fits_row", false)
 		set(value) = prefs.edit().putBoolean("fits_row", value).apply()
+
+	/** Set once someone has signed in on this device; until then sign-in is the guided first run. */
+	var setupSeen: Boolean
+		get() = prefs.getBoolean("setup_seen_v1", false)
+		set(value) = prefs.edit().putBoolean("setup_seen_v1", value).apply()
 }

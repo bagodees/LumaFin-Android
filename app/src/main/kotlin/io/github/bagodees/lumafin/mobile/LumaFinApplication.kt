@@ -6,6 +6,7 @@ import io.github.bagodees.lumafin.mobile.data.CastManager
 import io.github.bagodees.lumafin.mobile.data.DownloadRepository
 import io.github.bagodees.lumafin.mobile.data.SessionRepository
 import io.github.bagodees.lumafin.mobile.telemetry.CrashServer
+import io.github.bagodees.lumafin.mobile.ui.signin.FirstRunSetup
 import io.github.bagodees.lumafin.mobile.ui.theme.AccentColor
 import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +24,8 @@ class LumaFinApplication : Application() {
 		private set
 	lateinit var cast: CastManager
 		private set
+	lateinit var setup: FirstRunSetup
+		private set
 
 	/** For work that must finish even as a screen closes, like saving the playback position. */
 	val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -34,6 +37,9 @@ class LumaFinApplication : Application() {
 		CrashServer.init(this)
 		sessions = SessionRepository(this)
 		settings = AppSettings(this)
+		// Anyone already signed in before the guided first run existed has set up already
+		if (sessions.session.value != null) settings.setupSeen = true
+		setup = FirstRunSetup(firstRun = !settings.setupSeen)
 		// The signed-in user's accent color; LumaFin cyan while signed out
 		sessions.session.value?.let { LumaFinColors.accent = settings.accent(it.userId) }
 		appScope.launch { sessions.session.collect { LumaFinColors.accent = it?.let { settings.accent(it.userId) } ?: AccentColor.LUMAFIN } }

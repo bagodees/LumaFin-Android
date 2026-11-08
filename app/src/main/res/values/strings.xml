@@ -13,13 +13,10 @@
     <string name="signin_server_example">For example jellyfin.example.com or 192.168.1.20:8096</string>
     <string name="signin_connect">Connect</string>
     <string name="signin_connecting">Connecting…</string>
-    <string name="signin_server_failed">Couldn\'t reach a Jellyfin server at that address. Check it and try again.</string>
     <string name="signin_who">Who\'s watching?</string>
     <string name="signin_other_user">Other user</string>
     <string name="signin_quick_connect">Quick Connect</string>
-    <string name="signin_quick_connect_hint">On a device that\'s already signed in, open Quick Connect in your Jellyfin settings and enter this code.</string>
     <string name="signin_quick_connect_waiting">Waiting for approval…</string>
-    <string name="signin_quick_connect_unavailable">Quick Connect is turned off on this server. Sign in with a password instead.</string>
     <string name="signin_username">Username</string>
     <string name="signin_password">Password</string>
     <string name="signin_sign_in">Sign in</string>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_run_step">Step %1$d of %2$d</string>
+
+    <!-- Step 1: find your server -->
+    <string name="first_run_find_title">Find your server</string>
+    <string name="first_run_find_caption">Choose your Jellyfin server, or enter its address.</string>
+    <string name="first_run_on_network">On this network</string>
+    <string name="first_run_searching">Looking for servers on this network…</string>
+    <string name="first_run_none_found">No servers found on this network. Your server may be on another network, or it may not answer searches. Enter its address instead, or search again.</string>
+    <string name="first_run_search_again">Search again</string>
+    <string name="first_run_address_caption">Use the address you open Jellyfin with, such as 192.168.1.20:8096 or jellyfin.example.com.</string>
+
+    <!-- Step 3: sign in -->
+    <string name="first_run_sign_in_to">to %1$s</string>
+    <string name="first_run_sign_in_as">as %1$s on %2$s</string>
+    <string name="first_run_qc_code_label">Your Quick Connect code</string>
+    <string name="first_run_qc_help">On another device that\'s signed in, open Jellyfin, choose your profile, then Quick Connect, and enter this code.</string>
+    <string name="first_run_use_password">Use a password instead</string>
+
+    <!-- Step 4: make it yours -->
+    <string name="first_run_personalize_title">Make it yours</string>
+    <string name="first_run_personalize_intro">Optional. You can change all of this later in Settings.</string>
+    <string name="first_run_skip">Skip</string>
+    <string name="first_run_finish">Finish</string>
+    <string name="settings_setup_guide">Setup guide</string>
+
+    <!-- Tour -->
+    <string name="first_run_tour_progress">%1$d of %2$d</string>
+    <string name="first_run_tour_fits_title">Short on time?</string>
+    <string name="first_run_tour_fits_text">Tap Fits tonight at the top of Home, say how much time you have, and LumaFin finds what fits.</string>
+    <string name="first_run_tour_downloads_title">Watch without a connection</string>
+    <string name="first_run_tour_downloads_text">Download a movie or a whole season from its page. Downloads wait for Wi-Fi unless you change that in Settings.</string>
+    <string name="first_run_tour_settings_title">Make it look like yours</string>
+    <string name="first_run_tour_settings_text">In Settings you can pick an accent color, turn Seerr rows on or off, and more.</string>
+    <string name="first_run_tour_next">Next</string>
+    <string name="first_run_tour_done">Start watching</string>
+    <string name="first_run_close">Close</string>
+
+    <!-- Connection problems, in plain words -->
+    <string name="connection_unreachable_title">Can’t reach the server</string>
+    <string name="connection_unreachable_message">Check that your phone is online and your Jellyfin server is running. If you’re away from home, check that the address works from this network.</string>
+    <string name="connection_sign_in_title">Sign-in needed</string>
+    <string name="connection_sign_in_message">The server turned down this sign-in. Check the username and password, or try Quick Connect.</string>
+    <string name="connection_permission_title">Access denied</string>
+    <string name="connection_permission_message">The server refused access. Ask the server’s administrator to check this user’s permissions and remote-access rules.</string>
+    <string name="connection_secure_title">Secure connection failed</string>
+    <string name="connection_secure_message">Your phone couldn’t make a trusted secure connection. Check the phone’s date and time and the server’s HTTPS certificate, or try the server’s other address.</string>
+    <string name="connection_address_title">Check the server address</string>
+    <string name="connection_address_message">That address didn’t answer like a Jellyfin server. Check the address and any path after it.</string>
+    <string name="connection_server_title">Server temporarily unavailable</string>
+    <string name="connection_server_message">The server or its proxy reported a problem. Wait a moment and try again. If it continues, ask the server’s administrator.</string>
+    <string name="connection_rate_title">Too many requests</string>
+    <string name="connection_rate_message">The server asked LumaFin to slow down. Wait a little before trying again.</string>
+    <string name="connection_version_title">Server needs an update</string>
+    <string name="connection_version_message">This server runs a Jellyfin version LumaFin doesn’t support. Ask the server’s administrator to update Jellyfin.</string>
+    <string name="connection_unknown_title">Couldn’t complete the connection</string>
+    <string name="connection_unknown_message">The server’s answer couldn’t be used. Try again, or try another address.</string>
+</resources>
