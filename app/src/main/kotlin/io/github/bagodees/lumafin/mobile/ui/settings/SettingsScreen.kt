@@ -1,14 +1,7 @@
 package io.github.bagodees.lumafin.mobile.ui.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import io.github.bagodees.lumafin.mobile.ui.theme.AccentColor
+import io.github.bagodees.lumafin.mobile.ui.theme.AccentSwatches
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +68,7 @@ fun SettingsScreen(application: LumaFinApplication) {
 				Group {
 					Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.titleSmall)
 					Text(stringResource(R.string.settings_accent_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-					AccentSwatches(LumaFinColors.accent) { settings.setAccent(signedIn.userId, it); LumaFinColors.accent = it }
+					AccentSwatches(LumaFinColors.accent, Modifier.padding(top = 12.dp)) { settings.setAccent(signedIn.userId, it); LumaFinColors.accent = it }
 				}
 			}
 			Group {
@@ -109,36 +102,6 @@ fun SettingsScreen(application: LumaFinApplication) {
 private fun Group(content: @Composable () -> Unit) = Column(
 	Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LumaFinColors.Surface).padding(20.dp),
 ) { content() }
-
-@Composable
-private fun AccentSwatches(selected: AccentColor, onSelect: (AccentColor) -> Unit) {
-	Row(Modifier.padding(top = 12.dp).fillMaxWidth().selectableGroup()) {
-		for (accent in AccentColor.entries) {
-			val isSelected = accent == selected
-			Column(
-				Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-					.selectable(isSelected, role = Role.RadioButton) { onSelect(accent) }.padding(vertical = 8.dp),
-				horizontalAlignment = Alignment.CenterHorizontally,
-			) {
-				Box(
-					Modifier.size(44.dp)
-						.border(2.dp, if (isSelected) LumaFinColors.Text else Color.Transparent, CircleShape)
-						.padding(5.dp).clip(CircleShape).background(accent.color),
-					contentAlignment = Alignment.Center,
-				) {
-					// Navy on the accent, like a primary button
-					if (isSelected) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = LumaFinColors.Background, modifier = Modifier.size(18.dp))
-				}
-				Text(
-					stringResource(accent.nameRes),
-					style = MaterialTheme.typography.labelMedium,
-					color = if (isSelected) LumaFinColors.Text else MaterialTheme.colorScheme.onSurfaceVariant,
-					modifier = Modifier.padding(top = 6.dp),
-				)
-			}
-		}
-	}
-}
 
 @Composable
 private fun Toggle(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {

@@ -42,16 +42,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
 import io.github.bagodees.lumafin.mobile.R
+import io.github.bagodees.lumafin.mobile.ui.theme.AccentSwatches
 import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 
 /**
  * Step 4, "Make it yours" (TV #88): optional choices with Skip first, then a short tour. The phone has no
- * Home style to choose, so it offers the settings a new viewer is most likely to want; everything is in
- * Settings too, which can open this again.
+ * Home style to choose, so it offers the accent color and the settings a new viewer is most likely to
+ * want; everything is in Settings too, which can open this again.
  */
 @Composable
 fun PersonalizeScreen(application: LumaFinApplication, request: PersonalizeRequest) {
 	val settings = application.settings
+	val userId = application.sessions.session.value?.userId
 	var autoplay by remember { mutableStateOf(settings.autoplayNext) }
 	var wifiOnly by remember { mutableStateOf(settings.downloadWifiOnly) }
 	var touring by remember { mutableStateOf(false) }
@@ -80,6 +82,13 @@ fun PersonalizeScreen(application: LumaFinApplication, request: PersonalizeReque
 				modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
 			)
 			Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LumaFinColors.Surface).padding(horizontal = 20.dp, vertical = 12.dp)) {
+				// The accent tints the whole page as soon as a swatch is tapped
+				if (userId != null) {
+					Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+					AccentSwatches(LumaFinColors.accent, Modifier.padding(top = 4.dp, bottom = 8.dp)) {
+						settings.setAccent(userId, it); LumaFinColors.accent = it
+					}
+				}
 				Choice(stringResource(R.string.settings_autoplay), stringResource(R.string.settings_autoplay_description), autoplay) {
 					autoplay = it; settings.autoplayNext = it
 				}
