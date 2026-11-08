@@ -53,7 +53,10 @@ data class LibraryState(val items: List<BaseItemDto> = emptyList(), val sort: Li
 
 class LibraryViewModel(application: LumaFinApplication, private val library: Route.Library) : AndroidViewModel(application) {
 	private val api = application.sessions.api
-	private val _state = MutableStateFlow(LibraryState())
+	// Opens on the sort the viewer picked in Settings
+	private val _state = MutableStateFlow(LibraryState(
+		sort = application.sessions.session.value?.let { application.settings.librarySort(it.userId) } ?: LibrarySort.NAME,
+	))
 	val state: StateFlow<LibraryState> = _state.asStateFlow()
 	private var job: Job? = null
 

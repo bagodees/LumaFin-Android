@@ -5,6 +5,8 @@
     <string name="sort_added">Recently Added</string>
     <string name="sort_released">Newest</string>
     <string name="sort_top_rated">Top Rated</string>
+    <string name="settings_library_sort">Libraries open on</string>
+    <string name="settings_library_sort_description">How a library is sorted when you open it. You can still change it there.</string>
 
     <!-- Title pages -->
     <string name="details_play">Play</string>

@@ -3,8 +3,11 @@ package io.github.bagodees.lumafin.mobile.ui.settings
 import androidx.compose.foundation.background
 import io.github.bagodees.lumafin.mobile.ui.theme.AccentSwatches
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,9 +40,11 @@ import androidx.compose.ui.unit.dp
 import io.github.bagodees.lumafin.mobile.BuildConfig
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
 import io.github.bagodees.lumafin.mobile.R
+import io.github.bagodees.lumafin.mobile.ui.library.LibrarySort
 import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(application: LumaFinApplication) {
 	val session by application.sessions.session.collectAsState()
@@ -48,6 +54,7 @@ fun SettingsScreen(application: LumaFinApplication) {
 	var autoplay by remember { mutableStateOf(settings.autoplayNext) }
 	var wifiOnly by remember { mutableStateOf(settings.downloadWifiOnly) }
 	var fitsRow by remember { mutableStateOf(settings.fitsRow) }
+	var librarySort by remember(session?.userId) { mutableStateOf(session?.let { settings.librarySort(it.userId) } ?: LibrarySort.NAME) }
 	Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
 		Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
 			Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
@@ -69,6 +76,21 @@ fun SettingsScreen(application: LumaFinApplication) {
 					Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.titleSmall)
 					Text(stringResource(R.string.settings_accent_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 					AccentSwatches(LumaFinColors.accent, Modifier.padding(top = 12.dp)) { settings.setAccent(signedIn.userId, it); LumaFinColors.accent = it }
+				}
+			}
+			session?.let { signedIn ->
+				Group {
+					Text(stringResource(R.string.settings_library_sort), style = MaterialTheme.typography.titleSmall)
+					Text(stringResource(R.string.settings_library_sort_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+					FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+						LibrarySort.entries.forEach { sort ->
+							FilterChip(
+								selected = librarySort == sort,
+								onClick = { librarySort = sort; settings.setLibrarySort(signedIn.userId, sort) },
+								label = { Text(stringResource(sort.label)) },
+							)
+						}
+					}
 				}
 			}
 			Group {

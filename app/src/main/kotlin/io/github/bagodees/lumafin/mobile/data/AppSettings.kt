@@ -1,6 +1,7 @@
 package io.github.bagodees.lumafin.mobile.data
 
 import android.content.Context
+import io.github.bagodees.lumafin.mobile.ui.library.LibrarySort
 import io.github.bagodees.lumafin.mobile.ui.theme.AccentColor
 import java.util.UUID
 
@@ -49,4 +50,10 @@ class AppSettings(context: Context) {
 	var setupSeen: Boolean
 		get() = prefs.getBoolean("setup_seen_v1", false)
 		set(value) = prefs.edit().putBoolean("setup_seen_v1", value).apply()
+
+	/** The sort a library opens on (TV #114), per user; A-Z until changed. */
+	fun librarySort(userId: UUID): LibrarySort =
+		runCatching { LibrarySort.valueOf(prefs.getString("library_sort_$userId", null).orEmpty()) }.getOrDefault(LibrarySort.NAME)
+
+	fun setLibrarySort(userId: UUID, sort: LibrarySort) = prefs.edit().putString("library_sort_$userId", sort.name).apply()
 }
