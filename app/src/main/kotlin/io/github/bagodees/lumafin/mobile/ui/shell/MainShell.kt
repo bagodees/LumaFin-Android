@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -19,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -84,7 +86,10 @@ fun MainShell(application: LumaFinApplication) {
 							selected = destination
 						},
 						icon = { Icon(painterResource(destination.icon), contentDescription = null) },
-						label = { Text(stringResource(destination.label)) },
+						// The open tab's name in the accent, like its icon (Material would make it purple)
+						label = {
+							Text(stringResource(destination.label), color = if (destination == selected) MaterialTheme.colorScheme.primary else Color.Unspecified)
+						},
 					)
 				}
 			},
