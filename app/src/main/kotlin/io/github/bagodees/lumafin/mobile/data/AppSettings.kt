@@ -56,4 +56,9 @@ class AppSettings(context: Context) {
 		runCatching { LibrarySort.valueOf(prefs.getString("library_sort_$userId", null).orEmpty()) }.getOrDefault(LibrarySort.NAME)
 
 	fun setLibrarySort(userId: UUID, sort: LibrarySort) = prefs.edit().putString("library_sort_$userId", sort.name).apply()
+
+	/** Theme music on movie and show pages (TV #99); off unless turned on. */
+	var themeMusic: Boolean
+		get() = prefs.getBoolean("theme_music", false)
+		set(value) = prefs.edit().putBoolean("theme_music", value).apply()
 }

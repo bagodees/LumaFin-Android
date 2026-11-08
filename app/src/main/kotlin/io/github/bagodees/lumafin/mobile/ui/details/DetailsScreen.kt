@@ -82,6 +82,7 @@ fun DetailsScreen(application: LumaFinApplication, route: Route.Item) {
 	val api = application.sessions.api ?: return
 	val metrics = currentMetrics()
 	val item = state.item ?: return Loading()
+	ThemeMusic(application, item)
 
 	if (metrics.wide) {
 		// Unfolded foldables and tablets: the title's info on the left, seasons, episodes and rows on the right

@@ -54,6 +54,7 @@ fun SettingsScreen(application: LumaFinApplication) {
 	var autoplay by remember { mutableStateOf(settings.autoplayNext) }
 	var wifiOnly by remember { mutableStateOf(settings.downloadWifiOnly) }
 	var fitsRow by remember { mutableStateOf(settings.fitsRow) }
+	var themeMusic by remember { mutableStateOf(settings.themeMusic) }
 	var librarySort by remember(session?.userId) { mutableStateOf(session?.let { settings.librarySort(it.userId) } ?: LibrarySort.NAME) }
 	Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
 		Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
@@ -102,6 +103,9 @@ fun SettingsScreen(application: LumaFinApplication) {
 				}
 				Toggle(stringResource(R.string.settings_fits_row), stringResource(R.string.settings_fits_row_description), fitsRow) {
 					fitsRow = it; settings.fitsRow = it
+				}
+				Toggle(stringResource(R.string.settings_theme_music), stringResource(R.string.settings_theme_music_description), themeMusic) {
+					themeMusic = it; settings.themeMusic = it
 				}
 				Toggle(stringResource(R.string.settings_download_wifi_only), stringResource(R.string.settings_download_wifi_only_description), wifiOnly) {
 					wifiOnly = it; settings.downloadWifiOnly = it
