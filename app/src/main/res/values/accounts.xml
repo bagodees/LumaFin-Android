@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings > Sign-in and users -->
+    <string name="accounts_settings">Sign-in and users</string>
+    <string name="accounts_settings_description">Switch user, add a user, sign out, or set a PIN.</string>
+    <string name="accounts_on_device">Users on this phone</string>
+    <string name="accounts_in_use">In use</string>
+    <string name="accounts_add">Add user</string>
+    <string name="accounts_who">Who\'s watching?</string>
+    <string name="accounts_cancel_add">Cancel</string>
+
+    <!-- PIN lock -->
+    <string name="pin_lock">PIN lock</string>
+    <string name="pin_lock_description">Asks for a 4-digit PIN before switching to %1$s, opening the app as %1$s, or opening these sign-in settings. It keeps family members apart; it isn\'t strong security.</string>
+    <string name="pin_set">Set PIN</string>
+    <string name="pin_change">Change PIN</string>
+    <string name="pin_remove">Remove PIN</string>
+    <string name="pin_enter">Enter your PIN</string>
+    <string name="pin_new">Choose a 4-digit PIN</string>
+    <string name="pin_confirm">Enter it again</string>
+    <string name="pin_mismatch">Those didn\'t match. Choose a PIN again.</string>
+    <string name="pin_saved">PIN set</string>
+    <string name="pin_removed">PIN removed</string>
+    <string name="pin_wrong">Wrong PIN. %1$d tries left.</string>
+    <string name="pin_locked">Too many tries. Try again in %1$d s.</string>
+    <string name="pin_forgot">Forgot PIN?</string>
+    <string name="pin_delete">Delete</string>
+    <string name="pin_cancel">Cancel</string>
+
+    <!-- Forgot PIN -->
+    <string name="pin_forgot_title">Forgot your PIN?</string>
+    <string name="pin_forgot_password">Enter %1$s\'s Jellyfin password. If it\'s right, the PIN is removed and you can set a new one later.</string>
+    <string name="pin_forgot_check">Remove PIN</string>
+    <string name="pin_forgot_wrong">That password didn\'t work.</string>
+    <string name="pin_forgot_quick_connect">Use Quick Connect instead</string>
+    <string name="pin_forgot_qc_help">Approve this code as %1$s on another device that\'s signed in: Jellyfin > your profile > Quick Connect.</string>
+    <string name="pin_forgot_qc_off">Quick Connect is turned off on this server. Use the password instead.</string>
+    <string name="pin_forgot_qc_other_user">That code was approved for a different user. Approve it as %1$s.</string>
+</resources>

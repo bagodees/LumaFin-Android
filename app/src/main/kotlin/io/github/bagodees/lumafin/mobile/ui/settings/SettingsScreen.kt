@@ -28,7 +28,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,16 +39,18 @@ import androidx.compose.ui.unit.dp
 import io.github.bagodees.lumafin.mobile.BuildConfig
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
 import io.github.bagodees.lumafin.mobile.R
+import io.github.bagodees.lumafin.mobile.ui.accounts.PinReason
+import io.github.bagodees.lumafin.mobile.ui.common.LocalNavigator
+import io.github.bagodees.lumafin.mobile.ui.common.Route
 import io.github.bagodees.lumafin.mobile.ui.library.LibrarySort
 import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(application: LumaFinApplication) {
 	val session by application.sessions.session.collectAsState()
 	val settings = application.settings
-	val scope = rememberCoroutineScope()
+	val navigator = LocalNavigator.current
 	var seerrRows by remember { mutableStateOf(settings.seerrRows) }
 	var autoplay by remember { mutableStateOf(settings.autoplayNext) }
 	var wifiOnly by remember { mutableStateOf(settings.downloadWifiOnly) }
@@ -67,9 +68,13 @@ fun SettingsScreen(application: LumaFinApplication) {
 					color = MaterialTheme.colorScheme.onSurfaceVariant,
 					modifier = Modifier.padding(top = 4.dp),
 				)
-				OutlinedButton(onClick = { scope.launch { application.sessions.signOut() } }, modifier = Modifier.padding(top = 16.dp)) {
-					Icon(painterResource(R.drawable.ic_logout), contentDescription = null)
-					Text(stringResource(R.string.settings_sign_out), modifier = Modifier.padding(start = 8.dp))
+				// Switching, adding, signing out and the PIN; behind the PIN when this user has one (TV #98)
+				OutlinedButton(
+					onClick = { session?.let { application.accountLock.ask(it, PinReason.SETTINGS) { navigator.open(Route.Accounts) } } },
+					modifier = Modifier.padding(top = 16.dp),
+				) {
+					Icon(painterResource(R.drawable.ic_users), contentDescription = null)
+					Text(stringResource(R.string.accounts_settings), modifier = Modifier.padding(start = 8.dp))
 				}
 			}
 			session?.let { signedIn ->

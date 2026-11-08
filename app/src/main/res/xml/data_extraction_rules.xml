@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer: PINs (TV #98) stay on this device, in cloud backups and device transfers alike -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="pin_locks.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="pin_locks.xml" />
+    </device-transfer>
+</data-extraction-rules>

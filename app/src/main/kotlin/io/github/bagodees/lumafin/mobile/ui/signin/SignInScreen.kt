@@ -60,12 +60,14 @@ import io.github.bagodees.lumafin.mobile.R
 import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 
 @Composable
-fun SignInScreen(viewModel: SignInViewModel = viewModel()) {
+fun SignInScreen(viewModel: SignInViewModel = viewModel(), onCancel: (() -> Unit)? = null) {
 	val step by viewModel.step.collectAsState()
 	val discovery by viewModel.discovery.collectAsState()
 	// Step labels only on a fresh install's guided first run
 	val guided = (LocalContext.current.applicationContext as LumaFinApplication).setup.guided
-	BackHandler(enabled = step !is SignInStep.ChooseServer) { viewModel.back() }
+	BackHandler(enabled = step !is SignInStep.ChooseServer || onCancel != null) {
+		if (step is SignInStep.ChooseServer) onCancel?.invoke() else viewModel.back()
+	}
 
 	Box(
 		contentAlignment = Alignment.TopCenter,
@@ -89,6 +91,8 @@ fun SignInScreen(viewModel: SignInViewModel = viewModel()) {
 				is SignInStep.Password -> PasswordStep(current, guided, viewModel)
 				is SignInStep.QuickConnect -> QuickConnectStep(current, guided, viewModel)
 			}
+			// Adding a user from Settings: back to the user already signed in
+			if (onCancel != null) TextButton(onClick = onCancel, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.accounts_cancel_add)) }
 		}
 	}
 }
