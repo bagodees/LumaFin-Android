@@ -11,6 +11,7 @@ sealed interface Route {
 	data class Item(val id: UUID) : Route
 	data class Seerr(val mediaType: String, val mediaId: Int) : Route
 	data class Person(val id: UUID, val name: String) : Route
+	data object FitsTonight : Route
 }
 
 /**

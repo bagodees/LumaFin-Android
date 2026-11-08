@@ -88,12 +88,15 @@ class PlayerActivity : ComponentActivity() {
 	private var converted = false
 	/** The download playing, when playing from this device instead of the server. */
 	private var local: Download? = null
+	/** The titles still to play when started with an exact queue; null to follow autoplay. */
+	private var queue: List<UUID>? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		val application = application as LumaFinApplication
 		api = application.sessions.api ?: return finish()
 		val itemId = intent.getStringExtra(EXTRA_ITEM)?.toUUIDOrNull() ?: return finish()
+		queue = intent.getStringArrayExtra(EXTRA_QUEUE)?.mapNotNull { it.toUUIDOrNull() }
 
 		// Audio formats the device can't decode (surround, for example) are decoded in the app
 		val renderers = DefaultRenderersFactory(this).setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
@@ -165,7 +168,7 @@ class PlayerActivity : ComponentActivity() {
 		})
 		hideSystemBars()
 		watchFold()
-		if (intent.getBooleanExtra(EXTRA_OFFLINE, false)) playDownload(itemId) else play(itemId)
+		if (intent.getBooleanExtra(EXTRA_OFFLINE, false)) playDownload(itemId) else play(itemId, startMs = if (queue != null) 0 else null)
 	}
 
 	/** Plays a download from this device; works without a connection. */
@@ -318,6 +321,12 @@ class PlayerActivity : ComponentActivity() {
 		}
 		val finished = item ?: return finish()
 		reportStopped()
+		queue?.let { rest ->
+			val next = rest.firstOrNull() ?: return finish()
+			queue = rest.drop(1)
+			converted = false
+			return play(next, startMs = 0)
+		}
 		val application = application as LumaFinApplication
 		if (finished.type != BaseItemKind.EPISODE || !application.settings.autoplayNext) return finish()
 		lifecycleScope.launch {
@@ -364,10 +373,15 @@ class PlayerActivity : ComponentActivity() {
 	companion object {
 		private const val EXTRA_ITEM = "item"
 		private const val EXTRA_OFFLINE = "offline"
+		private const val EXTRA_QUEUE = "queue"
 
 		/** Streams [itemId] from the server, or with [offline] plays its download from this device. */
 		fun intent(context: Context, itemId: UUID, offline: Boolean = false) = Intent(context, PlayerActivity::class.java)
 			.putExtra(EXTRA_ITEM, itemId.toString())
 			.putExtra(EXTRA_OFFLINE, offline)
+
+		/** Plays [itemIds] in order from the start, and only those (Fits tonight's episodes back to back). */
+		fun queueIntent(context: Context, itemIds: List<UUID>) = intent(context, itemIds.first())
+			.putExtra(EXTRA_QUEUE, itemIds.drop(1).map { it.toString() }.toTypedArray())
 	}
 }

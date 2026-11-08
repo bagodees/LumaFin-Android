@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fits_tonight">Fits tonight</string>
+    <string name="home_section_fits_tonight">Fits in an hour</string>
+    <string name="fits_tonight_question">How much time do you have?</string>
+    <string name="fits_time_30">30 min</string>
+    <string name="fits_time_60">1 hour</string>
+    <string name="fits_time_90">90 min</string>
+    <string name="fits_time_120">2 hours</string>
+    <string name="fits_time_180">3 hours</string>
+    <string name="fits_time_until">Until %1$s</string>
+    <string name="fits_until_title">Finish by</string>
+    <string name="fits_group_resume">Finish what you started</string>
+    <string name="fits_group_next_episode">Your next episode</string>
+    <string name="fits_group_something_new">Something new</string>
+    <string name="fits_group_unknown">Length unknown</string>
+    <string name="fits_reason_resume">Resume · %1$s left</string>
+    <string name="fits_reason_next_episode">Next episode · %1$s</string>
+    <string name="fits_reason_episodes">%1$d episodes fit · %2$s</string>
+    <string name="fits_reason_unwatched">Unwatched · %1$s</string>
+    <string name="fits_reason_favorite">Favorite · unwatched · %1$s</string>
+    <string name="fits_reason_unknown">Length not known</string>
+    <string name="fits_ends_at">Ends at %1$s</string>
+    <string name="fits_loading">Finding what fits…</string>
+    <string name="fits_nothing">Nothing fits in that time. Try a longer choice.</string>
+    <string name="fits_choose_until">Pick a time</string>
+    <string name="settings_fits_row">Fits in an hour on Home</string>
+    <string name="settings_fits_row_description">A Home row of what fits in one hour, from Fits tonight.</string>
+</resources>

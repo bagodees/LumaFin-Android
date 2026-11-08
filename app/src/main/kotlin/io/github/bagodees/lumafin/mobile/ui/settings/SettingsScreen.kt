@@ -54,6 +54,7 @@ fun SettingsScreen(application: LumaFinApplication) {
 	var seerrRows by remember { mutableStateOf(settings.seerrRows) }
 	var autoplay by remember { mutableStateOf(settings.autoplayNext) }
 	var wifiOnly by remember { mutableStateOf(settings.downloadWifiOnly) }
+	var fitsRow by remember { mutableStateOf(settings.fitsRow) }
 	Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
 		Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
 			Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
@@ -83,6 +84,9 @@ fun SettingsScreen(application: LumaFinApplication) {
 				}
 				Toggle(stringResource(R.string.settings_seerr), stringResource(R.string.settings_seerr_description), seerrRows) {
 					seerrRows = it; settings.seerrRows = it
+				}
+				Toggle(stringResource(R.string.settings_fits_row), stringResource(R.string.settings_fits_row_description), fitsRow) {
+					fitsRow = it; settings.fitsRow = it
 				}
 				Toggle(stringResource(R.string.settings_download_wifi_only), stringResource(R.string.settings_download_wifi_only_description), wifiOnly) {
 					wifiOnly = it; settings.downloadWifiOnly = it

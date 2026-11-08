@@ -37,6 +37,7 @@ import io.github.bagodees.lumafin.mobile.ui.common.widthClassFor
 import io.github.bagodees.lumafin.mobile.ui.cast.CastBar
 import io.github.bagodees.lumafin.mobile.ui.details.DetailsScreen
 import io.github.bagodees.lumafin.mobile.ui.downloads.DownloadsScreen
+import io.github.bagodees.lumafin.mobile.ui.fitstonight.FitsTonightScreen
 import io.github.bagodees.lumafin.mobile.ui.home.HomeScreen
 import io.github.bagodees.lumafin.mobile.ui.library.LibrariesScreen
 import io.github.bagodees.lumafin.mobile.ui.library.LibraryScreen
@@ -101,6 +102,7 @@ fun MainShell(application: LumaFinApplication) {
 						is Route.Library -> LibraryScreen(application, page)
 						is Route.Seerr -> SeerrScreen(application, page)
 						is Route.Person -> PersonScreen(application, page)
+						Route.FitsTonight -> FitsTonightScreen(application)
 						null -> when (selected) {
 							Destination.HOME -> HomeScreen(application)
 							Destination.SEARCH -> SearchScreen(application)

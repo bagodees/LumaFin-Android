@@ -33,4 +33,15 @@ class AppSettings(context: Context) {
 		runCatching { AccentColor.valueOf(prefs.getString("accent_$userId", null).orEmpty()) }.getOrDefault(AccentColor.LUMAFIN)
 
 	fun setAccent(userId: UUID, accent: AccentColor) = prefs.edit().putString("accent_$userId", accent.name).apply()
+
+	/** Fits tonight: the last time choice in minutes (-1 for "Until"), and the "Until" time in minutes after midnight, per user. */
+	fun fitsMinutes(userId: UUID) = prefs.getInt("fits_tonight_minutes_$userId", 60)
+	fun setFitsMinutes(userId: UUID, minutes: Int) = prefs.edit().putInt("fits_tonight_minutes_$userId", minutes).apply()
+	fun fitsUntil(userId: UUID) = prefs.getInt("fits_tonight_until_$userId", 23 * 60)
+	fun setFitsUntil(userId: UUID, minutes: Int) = prefs.edit().putInt("fits_tonight_until_$userId", minutes).apply()
+
+	/** The "Fits in an hour" Home row; off unless turned on. */
+	var fitsRow: Boolean
+		get() = prefs.getBoolean("fits_row", false)
+		set(value) = prefs.edit().putBoolean("fits_row", value).apply()
 }

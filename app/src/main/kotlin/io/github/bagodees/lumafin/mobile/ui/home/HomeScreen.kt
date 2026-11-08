@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -29,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +77,7 @@ fun HomeScreen(
 				// The preview needs width; on a phone the rows start right away
 				if (metrics.wide && featured != null) item(key = "preview") { Preview(api, featured, metrics) }
 				else item(key = "status") { Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars)) }
+				item(key = "fits") { FitsTonightButton(metrics) }
 				state.rows.forEach { row ->
 					item(key = row.title) {
 						when (row) {
@@ -87,6 +92,16 @@ fun HomeScreen(
 				}
 			}
 		}
+	}
+}
+
+/** Opens Fits tonight (#87): what fits the time you have. */
+@Composable
+private fun FitsTonightButton(metrics: Metrics) {
+	val navigator = LocalNavigator.current
+	FilledTonalButton(onClick = { navigator.open(Route.FitsTonight) }, modifier = Modifier.padding(start = metrics.gutter, top = 12.dp)) {
+		Icon(painterResource(R.drawable.ic_schedule), contentDescription = null, modifier = Modifier.size(18.dp))
+		Text(stringResource(R.string.fits_tonight), modifier = Modifier.padding(start = 8.dp))
 	}
 }
 

@@ -7,6 +7,9 @@ import io.github.bagodees.lumafin.core.seerr.SeerrClient
 import io.github.bagodees.lumafin.core.seerr.SeerrItem
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
 import io.github.bagodees.lumafin.mobile.R
+import io.github.bagodees.lumafin.mobile.ui.fitstonight.FitsTime
+import io.github.bagodees.lumafin.mobile.ui.fitstonight.FitsTonightRepository
+import io.github.bagodees.lumafin.mobile.ui.fitstonight.pickFits
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -79,6 +82,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 			// Grouped, so a show with new episodes appears once
 			api.userLibraryApi.getLatestMedia(GetLatestMediaRequest(includeItemTypes = setOf(BaseItemKind.EPISODE), limit = 20, fields = fields, groupItems = true)).content
 		}
+		// Fits in an hour (#87), when turned on: the Fits tonight picks for one hour, in the same order
+		val fits = if (!app.settings.fitsRow) null else async {
+			val loaded = FitsTonightRepository(api).load()
+			pickFits(loaded.candidates, FitsTime.HOUR.minutes).values.flatten().mapNotNull { loaded.items[it.candidate.id] }
+		}
 		// Seerr rows come last, like on the TV, and only when the server has SeerrFin and they're turned on
 		val seerr = if (!app.settings.seerrRows) emptyList() else {
 			val requests = async { SeerrClient.myRequests(api).orEmpty() }
@@ -89,6 +97,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 		(listOf(
 			HomeRow.Items(context.getString(R.string.home_continue_watching), resume.await(), landscape = true),
 			HomeRow.Items(context.getString(R.string.home_next_up), nextUp.await(), landscape = true),
+			HomeRow.Items(context.getString(R.string.home_section_fits_tonight), fits?.await().orEmpty(), landscape = true),
 			HomeRow.Items(context.getString(R.string.home_recent_movies), movies.await(), landscape = false),
 			HomeRow.Items(context.getString(R.string.home_recent_shows), shows.await(), landscape = false),
 		) + seerr).filter {
