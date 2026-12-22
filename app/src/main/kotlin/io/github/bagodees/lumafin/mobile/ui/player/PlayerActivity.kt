@@ -111,6 +111,15 @@ class PlayerActivity : ComponentActivity() {
 			// A file the device turns out not to decode is converted by the server instead, from the same spot
 			override fun onPlayerError(error: PlaybackException) {
 				Timber.w(error, "Playback error")
+				// A player released with the screen can still report an error; nothing to retry then
+				if (isDestroyed || isFinishing) return
+				// Stuck in the last moments (a converted stream that never says it ended, say): count it as the end,
+				// so the next episode still starts instead of an error
+				val duration = player.duration
+				val atEnd = duration > 0 && player.currentPosition >= duration - END_SLACK_MS
+				if (atEnd || generateSequence(error as Throwable) { it.cause }.any { it.javaClass.simpleName == "StuckPlayerException" && player.currentPosition >= duration - STUCK_END_MS }) {
+					return onEnded()
+				}
 				if (local != null) {
 					Toast.makeText(this@PlayerActivity, R.string.player_failed, Toast.LENGTH_LONG).show()
 					return finish()
@@ -168,11 +177,26 @@ class PlayerActivity : ComponentActivity() {
 		})
 		hideSystemBars()
 		watchFold()
-		if (intent.getBooleanExtra(EXTRA_OFFLINE, false)) playDownload(itemId) else play(itemId, startMs = if (queue != null) 0 else null)
+		// Rebuilt by the system (the app came back after Android closed it, say): carry on with the same
+		// title from the same spot, not from the server's resume point, which may be older
+		val restoredItem = savedInstanceState?.getString(STATE_ITEM)?.toUUIDOrNull()
+		val restoredMs = savedInstanceState?.getLong(STATE_POSITION, -1)?.takeIf { it >= 0 }
+		when {
+			intent.getBooleanExtra(EXTRA_OFFLINE, false) -> playDownload(itemId, restoredMs)
+			restoredItem != null -> play(restoredItem, startMs = restoredMs)
+			else -> play(itemId, startMs = if (queue != null) 0 else null)
+		}
+	}
+
+	override fun onSaveInstanceState(outState: Bundle) {
+		super.onSaveInstanceState(outState)
+		if (!::player.isInitialized) return
+		item?.id?.let { outState.putString(STATE_ITEM, it.toString()) }
+		if (item != null || local != null) outState.putLong(STATE_POSITION, player.currentPosition)
 	}
 
 	/** Plays a download from this device; works without a connection. */
-	private fun playDownload(itemId: UUID) {
+	private fun playDownload(itemId: UUID, restoredMs: Long? = null) {
 		val downloads = (application as LumaFinApplication).downloads
 		val download = downloads.find(itemId)?.takeIf { it.status == DownloadStatus.DONE } ?: return finish()
 		lifecycleScope.launch {
@@ -180,15 +204,21 @@ class PlayerActivity : ComponentActivity() {
 			val serverData = if (download.unsynced) null else withTimeoutOrNull(3.seconds) {
 				withContext(Dispatchers.IO) { runCatching { api.userLibraryApi.getItem(itemId).content.userData }.getOrNull() }
 			}
-			val ticks = serverData?.let { if (it.played) 0 else it.playbackPositionTicks } ?: download.positionTicks
+			val ticks = restoredMs?.times(10_000) ?: serverData?.let { if (it.played) 0 else it.playbackPositionTicks } ?: download.positionTicks
 			local = download
 			item = null
 			source = null
 			tabletopTitle.text = download.title
 			val media = MediaItem.Builder()
 				.setUri(Uri.fromFile(File(download.file)))
-				.setSubtitleConfigurations(download.subtitles.map {
-					MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(File(it.path))).setMimeType(MimeTypes.APPLICATION_SUBRIP).setLanguage(it.language).setLabel(it.label).build()
+				.setSubtitleConfigurations(download.subtitles.let { subs ->
+					// Downloads keep their names; only a language two of them share is left out, as when streaming
+					val shared = subs.groupingBy { it.language?.lowercase() }.eachCount()
+					subs.map {
+						val alone = it.language != null && (shared[it.language.lowercase()] ?: 0) <= 1
+						MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(File(it.path))).setMimeType(MimeTypes.APPLICATION_SUBRIP)
+							.setLanguage(if (alone) it.language else null).setLabel(it.label).build()
+					}
 				})
 				.build()
 			player.setMediaItem(media, ticks / 10_000)
@@ -393,6 +423,12 @@ class PlayerActivity : ComponentActivity() {
 		private const val EXTRA_ITEM = "item"
 		private const val EXTRA_OFFLINE = "offline"
 		private const val EXTRA_QUEUE = "queue"
+		private const val STATE_ITEM = "state_item"
+		private const val STATE_POSITION = "state_position"
+		/** An error this close to the end counts as the end. */
+		private const val END_SLACK_MS = 3_000L
+		/** The player reports itself stuck when it doesn't end on its own; within this of the end, that is the end. */
+		private const val STUCK_END_MS = 30_000L
 
 		/** Streams [itemId] from the server, or with [offline] plays its download from this device. */
 		fun intent(context: Context, itemId: UUID, offline: Boolean = false) = Intent(context, PlayerActivity::class.java)
