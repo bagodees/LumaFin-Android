@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
 import io.github.bagodees.lumafin.mobile.R
+import io.github.bagodees.lumafin.mobile.ui.common.coversBelow
 import io.github.bagodees.lumafin.mobile.ui.theme.AccentSwatches
 import io.github.bagodees.lumafin.mobile.ui.theme.LumaFinColors
 
@@ -61,7 +62,7 @@ fun PersonalizeScreen(application: LumaFinApplication, request: PersonalizeReque
 	BackHandler(onBack = close)
 
 	if (touring) return Tour(onClose = close)
-	Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+	Box(Modifier.fillMaxSize().coversBelow().background(MaterialTheme.colorScheme.background).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
 		Column(
 			Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
 			horizontalAlignment = Alignment.CenterHorizontally,
@@ -130,7 +131,7 @@ private val tour = listOf(
 private fun Tour(onClose: () -> Unit) {
 	var index by remember { mutableIntStateOf(0) }
 	val card = tour[index]
-	Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
+	Box(Modifier.fillMaxSize().coversBelow().background(Color.Black.copy(alpha = 0.6f)).safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
 		Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(LumaFinColors.Surface).padding(20.dp)) {
 			Text(
 				stringResource(R.string.first_run_tour_progress, index + 1, tour.size),

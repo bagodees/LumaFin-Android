@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
 import io.github.bagodees.lumafin.mobile.R
+import io.github.bagodees.lumafin.mobile.ui.common.coversBelow
 import io.github.bagodees.lumafin.mobile.data.PinCheck
 import io.github.bagodees.lumafin.mobile.data.PinLock
 import io.github.bagodees.lumafin.mobile.data.Session
@@ -85,7 +86,7 @@ private fun Avatar(name: String, size: Int = 72) {
 /** A full-screen page over the app background, one readable column wide. */
 @Composable
 private fun FullPage(content: @Composable () -> Unit) {
-	Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+	Box(Modifier.fillMaxSize().coversBelow().background(MaterialTheme.colorScheme.background).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
 		Column(
 			Modifier.widthIn(max = 420.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
 			horizontalAlignment = Alignment.CenterHorizontally,
