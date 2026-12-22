@@ -364,9 +364,28 @@ class PlayerActivity : ComponentActivity() {
 		}
 	}
 
-	override fun onDestroy() {
+	/**
+	 * Play pressed on another title while this one is still open (in picture-in-picture, say): the open
+	 * title stops and reports where it got to, and the new one starts in this same window.
+	 */
+	override fun onNewIntent(intent: Intent) {
+		super.onNewIntent(intent)
+		if (!::player.isInitialized) return
+		val itemId = intent.getStringExtra(EXTRA_ITEM)?.toUUIDOrNull() ?: return
+		setIntent(intent)
 		reportStopped()
-		player.release()
+		local = null
+		converted = false
+		queue = intent.getStringArrayExtra(EXTRA_QUEUE)?.mapNotNull { it.toUUIDOrNull() }
+		if (intent.getBooleanExtra(EXTRA_OFFLINE, false)) playDownload(itemId) else play(itemId, startMs = if (queue != null) 0 else null)
+	}
+
+	override fun onDestroy() {
+		// Closed before the player was made (no one signed in, or nothing to play)
+		if (::player.isInitialized) {
+			reportStopped()
+			player.release()
+		}
 		super.onDestroy()
 	}
 
