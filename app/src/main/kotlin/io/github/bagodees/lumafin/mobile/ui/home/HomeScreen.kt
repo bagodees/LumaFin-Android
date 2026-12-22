@@ -73,6 +73,7 @@ fun HomeScreen(
 	val activity = LocalContext.current as? Activity
 	// Tells Android when Home is really ready, so start-up time can be measured to filled rows
 	LaunchedEffect(state.rows.isNotEmpty()) { if (state.rows.isNotEmpty()) activity?.reportFullyDrawn() }
+	LaunchedEffect(Unit) { viewModel.shown() }
 	// Back on Home after watching something: Continue Watching and Next Up catch up
 	val lifecycle = LocalLifecycleOwner.current.lifecycle
 	DisposableEffect(lifecycle) {

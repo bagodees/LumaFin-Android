@@ -53,6 +53,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 	val state: StateFlow<HomeState> = _state.asStateFlow()
 	private var loading: Job? = null
 	private var loadedAt = 0L
+	/** The settings that decide which rows Home has, as of the last load */
+	private var loadedRows = rowSettings()
+
+	private fun rowSettings() = app.settings.seerrRows to app.settings.fitsRow
+
+	/** Home is showing again (from another tab, say): reload if a row was turned on or off in Settings. */
+	fun shown() {
+		if (rowSettings() != loadedRows) refresh(quiet = true)
+	}
 
 	init {
 		refresh()
@@ -72,6 +81,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 		val session = app.sessions.session.value ?: return
 		if (!quiet) _state.value = _state.value.copy(loading = true, failed = false)
 		loading?.cancel()
+		loadedRows = rowSettings()
 		loading = viewModelScope.launch {
 			try {
 				withContext(Dispatchers.IO) { load(api, session.serverUrl, session.userId, quiet) }
