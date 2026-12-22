@@ -17,6 +17,7 @@ import org.jellyfin.sdk.model.api.PlaybackInfoDto
 import org.jellyfin.sdk.model.api.SubtitleDeliveryMethod
 import org.jellyfin.sdk.model.deviceprofile.DeviceProfileBuilder
 import org.jellyfin.sdk.model.deviceprofile.buildDeviceProfile
+import java.util.Locale
 
 /** What to play and how the server is sending it. */
 data class PlaybackSource(
@@ -123,18 +124,19 @@ suspend fun ApiClient.playbackSource(item: BaseItemDto, maxBitrate: Int = 40_000
 		),
 	).content
 	val source = info.mediaSources.firstOrNull { it.protocol == MediaProtocol.FILE && !it.isRemote } ?: info.mediaSources.firstOrNull() ?: return null
-	val subtitles = source.mediaStreams.orEmpty()
-		.filter { it.type == MediaStreamType.SUBTITLE && it.deliveryMethod == SubtitleDeliveryMethod.EXTERNAL }
-		.mapNotNull { stream ->
-			val format = if (stream.deliveryUrl?.endsWith(".srt", true) == true || stream.codec.equals("subrip", true) || stream.codec.equals("srt", true)) "srt" else "vtt"
-			ExternalSubtitle(
-				// The server gives each subtitle file's address in the stream list
-				url = createUrl(stream.deliveryUrl ?: return@mapNotNull null, ignorePathParameters = true),
-				language = stream.language,
-				label = stream.displayTitle ?: stream.language ?: "Subtitles",
-				mimeType = if (format == "srt") "application/x-subrip" else "text/vtt",
-			)
-		}
+	val streams = source.mediaStreams.orEmpty()
+		.filter { it.type == MediaStreamType.SUBTITLE && it.deliveryMethod == SubtitleDeliveryMethod.EXTERNAL && it.deliveryUrl != null }
+	val names = subtitleTracks(streams.map { SubtitleInfo(it.language, it.title, it.displayTitle) })
+	val subtitles = streams.zip(names) { stream, name ->
+		val format = if (stream.deliveryUrl?.endsWith(".srt", true) == true || stream.codec.equals("subrip", true) || stream.codec.equals("srt", true)) "srt" else "vtt"
+		ExternalSubtitle(
+			// The server gives each subtitle file's address in the stream list
+			url = createUrl(stream.deliveryUrl!!, ignorePathParameters = true),
+			language = name.language,
+			label = name.label,
+			mimeType = if (format == "srt") "application/x-subrip" else "text/vtt",
+		)
+	}
 	return when {
 		source.supportsDirectPlay -> PlaybackSource(
 			url = videosApi.getVideoStreamUrl(itemId = item.id, container = source.container, mediaSourceId = source.id, static = true, tag = source.eTag),
@@ -167,3 +169,51 @@ private fun DeviceProfileBuilder.subtitleProfile(
 	if (hls) subtitleProfile(format, SubtitleDeliveryMethod.HLS)
 	if (encode) subtitleProfile(format, SubtitleDeliveryMethod.ENCODE)
 }
+
+/** A subtitle track as the server describes it: language code, its own title ("UK", "SDH") and display title. */
+data class SubtitleInfo(val language: String?, val title: String?, val displayTitle: String?)
+
+/** How a subtitle track is named in the player's menu. [language] is left out when [label] must show instead. */
+data class SubtitleTrack(val language: String?, val label: String)
+
+/** "English (UK)" from "eng" and "UK"; the language alone without a title; the title or display title without a language. */
+fun subtitleName(info: SubtitleInfo): String {
+	val code = info.language?.takeIf { it.isNotBlank() && !it.equals("und", true) }
+	val language = code?.let { Locale.forLanguageTag(twoLetter(it)).getDisplayLanguage(Locale.getDefault()) }?.takeIf { it.isNotBlank() && !it.equals(code, true) }
+	val title = info.title?.takeIf { it.isNotBlank() && !it.equals(language, true) }
+	return when {
+		language != null && title != null -> "$language ($title)"
+		language != null -> language
+		title != null -> title
+		else -> info.displayTitle?.takeIf { it.isNotBlank() } ?: code ?: "Subtitles"
+	}
+}
+
+/**
+ * Names for the player's subtitle menu. The player shows a track's language when it has one and ignores
+ * its label, so two English tracks would both read "English". Tracks that share a language therefore go
+ * without it and show their own name ("English", "English (UK)"); a name still shared gets a number.
+ */
+fun subtitleTracks(infos: List<SubtitleInfo>): List<SubtitleTrack> {
+	val names = infos.map(::subtitleName)
+	val shared = infos.groupingBy { it.language?.lowercase() }.eachCount()
+	val seen = mutableMapOf<String, Int>()
+	val total = names.groupingBy { it }.eachCount()
+	return infos.mapIndexed { i, info ->
+		val name = names[i]
+		val label = if ((total[name] ?: 0) > 1) "$name ${seen.merge(name, 1, Int::plus)}" else name
+		val alone = info.language != null && (shared[info.language.lowercase()] ?: 0) <= 1
+		SubtitleTrack(language = if (alone) info.language else null, label = label)
+	}
+}
+
+/** The servers send three-letter codes (both "fra" and "fre"); Locale names two-letter ones most reliably. */
+private val threeToTwo: Map<String, String> by lazy {
+	Locale.getISOLanguages().associateBy { runCatching { Locale(it).isO3Language }.getOrDefault(it) } + mapOf(
+		"alb" to "sq", "arm" to "hy", "baq" to "eu", "bur" to "my", "chi" to "zh", "cze" to "cs", "dut" to "nl",
+		"fre" to "fr", "geo" to "ka", "ger" to "de", "gre" to "el", "ice" to "is", "mac" to "mk", "mao" to "mi",
+		"may" to "ms", "per" to "fa", "rum" to "ro", "slo" to "sk", "tib" to "bo", "wel" to "cy",
+	)
+}
+
+private fun twoLetter(code: String) = if (code.length == 3) threeToTwo[code.lowercase()] ?: code else code

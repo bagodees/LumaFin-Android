@@ -156,7 +156,7 @@ class DownloadRepository(private val context: Context, private val sessions: Ses
 				.mapNotNull { stream ->
 					val file = File(folder, "subtitle-${stream.index}.srt")
 					val subtitleUrl = api.subtitleApi.getSubtitleUrl(routeItemId = item.id, routeMediaSourceId = source.id.orEmpty(), routeIndex = stream.index, routeFormat = "srt")
-					if (fetch(api, subtitleUrl, file)) DownloadedSubtitle(file.path, stream.language, stream.displayTitle ?: stream.language ?: "Subtitles") else null
+					if (fetch(api, subtitleUrl, file)) DownloadedSubtitle(file.path, stream.language, subtitleName(SubtitleInfo(stream.language, stream.title, stream.displayTitle))) else null
 				}
 			val imageUrl = if (item.type == BaseItemKind.EPISODE) api.landscapeImage(item, 720) else api.posterImage(item, 500)
 			val image = imageUrl?.let { File(folder, "image.jpg").takeIf { file -> fetch(api, it, file) }?.path }
