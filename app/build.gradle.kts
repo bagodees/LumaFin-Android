@@ -92,6 +92,7 @@ dependencies {
 	implementation(projects.core)
 	implementation(projects.design)
 	implementation(libs.jellyfin.sdk)
+	implementation(libs.kotlinx.serialization.json)
 
 	implementation(libs.kotlinx.coroutines)
 

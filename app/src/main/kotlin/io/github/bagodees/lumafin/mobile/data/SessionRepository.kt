@@ -13,6 +13,7 @@ import org.jellyfin.sdk.model.ClientInfo
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import io.github.bagodees.lumafin.mobile.ui.home.HomeCache
 import timber.log.Timber
 import java.util.UUID
 
@@ -38,6 +39,7 @@ fun withAccount(accounts: List<Session>, session: Session): List<Session> =
  */
 class SessionRepository(context: Context) {
 	private val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+	private val cacheDir = context.cacheDir
 
 	val jellyfin = createJellyfin {
 		this.context = context
@@ -106,7 +108,11 @@ class SessionRepository(context: Context) {
 		val current = _session.value
 		// Ends the session on the server too, so it disappears from the server's device list
 		runCatching { api?.sessionApi?.reportSessionEnded() }.onFailure { Timber.w(it, "Couldn't end the session on the server") }
-		if (current != null) _accounts.value = _accounts.value.filterNot { it.sameAccount(current) }
+		if (current != null) {
+			_accounts.value = _accounts.value.filterNot { it.sameAccount(current) }
+			// Nothing of theirs stays on the device: the Home rows saved for a quick start go too
+			HomeCache.forget(HomeCache.dirFor(cacheDir), current.serverUrl, current.userId)
+		}
 		leave()
 	}
 
