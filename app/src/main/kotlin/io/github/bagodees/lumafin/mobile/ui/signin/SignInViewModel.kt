@@ -42,7 +42,10 @@ data class Discovery(val servers: List<Server> = emptyList(), val searching: Boo
 class SignInViewModel(application: Application) : AndroidViewModel(application) {
 	private val app = application as LumaFinApplication
 	private val sessions = app.sessions
-	private val _step = MutableStateFlow<SignInStep>(SignInStep.ChooseServer())
+	// Adding a user from Settings starts on the server already in use; another one is still a new address away
+	private val _step = MutableStateFlow<SignInStep>(
+		SignInStep.ChooseServer(if (sessions.adding.value) sessions.session.value?.serverUrl.orEmpty() else ""),
+	)
 	val step: StateFlow<SignInStep> = _step.asStateFlow()
 	private var quickConnectJob: Job? = null
 	private val _discovery = MutableStateFlow(Discovery())
