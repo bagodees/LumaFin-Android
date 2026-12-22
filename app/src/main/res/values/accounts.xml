@@ -3,6 +3,8 @@
     <!-- Settings > Sign-in and users -->
     <string name="accounts_settings">Sign-in and users</string>
     <string name="accounts_settings_description">Switch user, add a user, sign out, or set a PIN.</string>
+    <string name="accounts_sign_out_title">Sign out %1$s?</string>
+    <string name="accounts_sign_out_message">%1$s will need a Quick Connect code or their password to sign in on this device again.</string>
     <string name="accounts_add_title">Add a user</string>
     <string name="accounts_on_device">Users on this device</string>
     <string name="accounts_in_use">In use</string>

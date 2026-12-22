@@ -1,5 +1,8 @@
 package io.github.bagodees.lumafin.mobile.ui.accounts
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material3.AlertDialog
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -339,6 +342,7 @@ fun AccountSettingsScreen(application: LumaFinApplication) {
 	val signedIn = current ?: return
 	var hasPin by remember(signedIn) { mutableStateOf(pins.hasPin(signedIn)) }
 	var settingPin by remember { mutableStateOf(false) }
+	var confirmingSignOut by remember { mutableStateOf(false) }
 
 	if (settingPin) return PinSetupScreen(signedIn, onDone = { pin ->
 		pins.setPin(signedIn, pin)
@@ -346,6 +350,12 @@ fun AccountSettingsScreen(application: LumaFinApplication) {
 		settingPin = false
 		Toast.makeText(context, R.string.pin_saved, Toast.LENGTH_SHORT).show()
 	}, onCancel = { settingPin = false })
+
+	if (confirmingSignOut) SignOutDialog(
+		userName = signedIn.userName,
+		onConfirm = { confirmingSignOut = false; scope.launch { sessions.signOut() } },
+		onDismiss = { confirmingSignOut = false },
+	)
 
 	Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
 		Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
@@ -371,7 +381,7 @@ fun AccountSettingsScreen(application: LumaFinApplication) {
 				}
 				Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 					OutlinedButton(onClick = sessions::startAdding) { Text(stringResource(R.string.accounts_add)) }
-					OutlinedButton(onClick = { scope.launch { sessions.signOut() } }) { Text(stringResource(R.string.settings_sign_out)) }
+					OutlinedButton(onClick = { confirmingSignOut = true }) { Text(stringResource(R.string.settings_sign_out)) }
 				}
 			}
 
@@ -440,4 +450,21 @@ private fun Tile(name: String, detail: String?, initials: String? = null, onClic
 		Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
 		if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 	}
+}
+
+/** "Sign out Sam?" before a user leaves the device. Cancel has the focus, so a stray press keeps them. */
+@Composable
+private fun SignOutDialog(userName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+	val cancel = remember { FocusRequester() }
+	AlertDialog(
+		onDismissRequest = onDismiss,
+		title = { Text(stringResource(R.string.accounts_sign_out_title, userName)) },
+		text = { Text(stringResource(R.string.accounts_sign_out_message, userName)) },
+		confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.settings_sign_out)) } },
+		dismissButton = {
+			TextButton(onClick = onDismiss, modifier = Modifier.focusRequester(cancel)) { Text(stringResource(R.string.cancel)) }
+			// Inside the dialog, so the button exists when it asks for the focus
+			LaunchedEffect(Unit) { runCatching { cancel.requestFocus() } }
+		},
+	)
 }
