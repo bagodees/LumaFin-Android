@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,6 +41,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import io.github.bagodees.lumafin.mobile.LumaFinApplication
@@ -69,6 +73,13 @@ fun HomeScreen(
 	val activity = LocalContext.current as? Activity
 	// Tells Android when Home is really ready, so start-up time can be measured to filled rows
 	LaunchedEffect(state.rows.isNotEmpty()) { if (state.rows.isNotEmpty()) activity?.reportFullyDrawn() }
+	// Back on Home after watching something: Continue Watching and Next Up catch up
+	val lifecycle = LocalLifecycleOwner.current.lifecycle
+	DisposableEffect(lifecycle) {
+		val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshQuietly() }
+		lifecycle.addObserver(observer)
+		onDispose { lifecycle.removeObserver(observer) }
+	}
 	val api = application.sessions.api ?: return
 	val metrics = currentMetrics()
 

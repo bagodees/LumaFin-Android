@@ -201,7 +201,7 @@ fun PinScreen(application: LumaFinApplication, request: PinRequest) {
 				if (typed.length < PinLock.PIN_LENGTH) return@PinPad
 				when (val result = pins.check(account, typed)) {
 					PinCheck.Correct -> lock.unlocked()
-					is PinCheck.Wrong -> { message = context.getString(R.string.pin_wrong, result.triesLeft); shake++; digits = "" }
+					is PinCheck.Wrong -> { message = context.resources.getQuantityString(R.plurals.pin_wrong, result.triesLeft, result.triesLeft); shake++; digits = "" }
 					is PinCheck.Locked -> { shake++; digits = ""; lockedFor = pins.lockedFor(account) }
 				}
 			}, onCancel = lock::cancel)
@@ -407,13 +407,15 @@ private fun Section(content: @Composable () -> Unit) = Column(
 	Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LumaFinColors.Surface).padding(20.dp),
 ) { content() }
 
-/** "Who's watching?": the users signed in on this phone, after a sign-out or Cancel on a PIN at start. */
+/** "Who's watching?": the users signed in on this device, after a sign-out or Cancel on a PIN at start. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountPicker(application: LumaFinApplication) {
 	val sessions = application.sessions
 	val accounts by sessions.accounts.collectAsState()
 	FullPage {
+		// Sits a little lower than the top, so a single user or two don't look lost on a tall screen
+		Spacer(Modifier.height(72.dp))
 		Text(stringResource(R.string.accounts_who), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
 		Spacer(Modifier.height(24.dp))
 		FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(20.dp)) {

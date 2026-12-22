@@ -3,7 +3,7 @@
     <!-- Settings > Sign-in and users -->
     <string name="accounts_settings">Sign-in and users</string>
     <string name="accounts_settings_description">Switch user, add a user, sign out, or set a PIN.</string>
-    <string name="accounts_on_device">Users on this phone</string>
+    <string name="accounts_on_device">Users on this device</string>
     <string name="accounts_in_use">In use</string>
     <string name="accounts_add">Add user</string>
     <string name="accounts_who">Who\'s watching?</string>
@@ -21,7 +21,10 @@
     <string name="pin_mismatch">Those didn\'t match. Choose a PIN again.</string>
     <string name="pin_saved">PIN set</string>
     <string name="pin_removed">PIN removed</string>
-    <string name="pin_wrong">Wrong PIN. %1$d tries left.</string>
+    <plurals name="pin_wrong">
+        <item quantity="one">Wrong PIN. %1$d try left.</item>
+        <item quantity="other">Wrong PIN. %1$d tries left.</item>
+    </plurals>
     <string name="pin_locked">Too many tries. Try again in %1$d s.</string>
     <string name="pin_forgot">Forgot PIN?</string>
     <string name="pin_delete">Delete</string>

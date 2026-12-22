@@ -1,6 +1,7 @@
 package io.github.bagodees.lumafin.mobile.ui.home
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bagodees.lumafin.core.seerr.SeerrClient
@@ -51,24 +52,36 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 	private val _state = MutableStateFlow(HomeState())
 	val state: StateFlow<HomeState> = _state.asStateFlow()
 	private var loading: Job? = null
+	private var loadedAt = 0L
 
 	init {
 		refresh()
 	}
 
-	fun refresh() {
+	/**
+	 * Coming back to Home (from the player, a title page or another app): fresh rows, so Continue Watching
+	 * and Next Up show what was just watched. No spinner, and not again within a few seconds.
+	 */
+	fun refreshQuietly() {
+		if (loading?.isActive == true || SystemClock.elapsedRealtime() - loadedAt < 3_000) return
+		refresh(quiet = true)
+	}
+
+	fun refresh(quiet: Boolean = false) {
 		val api = app.sessions.api ?: return
 		val session = app.sessions.session.value ?: return
-		_state.value = _state.value.copy(loading = true, failed = false)
+		if (!quiet) _state.value = _state.value.copy(loading = true, failed = false)
 		loading?.cancel()
 		loading = viewModelScope.launch {
 			try {
-				withContext(Dispatchers.IO) { load(api, session.serverUrl, session.userId) }
+				withContext(Dispatchers.IO) { load(api, session.serverUrl, session.userId, quiet) }
+				loadedAt = SystemClock.elapsedRealtime()
 			} catch (error: CancellationException) {
 				throw error
 			} catch (error: Exception) {
 				Timber.w(error, "Home didn't load")
-				_state.value = _state.value.copy(loading = false, failed = true)
+				// A quiet refresh that fails keeps the rows already shown
+				_state.value = _state.value.copy(loading = false, failed = !quiet || _state.value.rows.isEmpty())
 			}
 		}
 	}
@@ -77,11 +90,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 	 * Shows the rows saved last time straight away, then puts each fresh row in its place as it arrives,
 	 * library rows first. Seerr rows start once the library rows are in, so they never hold those up.
 	 */
-	private suspend fun load(api: ApiClient, serverUrl: String, userId: UUID) = coroutineScope {
+	private suspend fun load(api: ApiClient, serverUrl: String, userId: UUID, quiet: Boolean) = coroutineScope {
 		val context = getApplication<Application>()
 		val saved = if (_state.value.rows.isEmpty()) cache.read(serverUrl, userId) else emptyList()
 		val shown = _state.value.rows.ifEmpty { saved }
-		if (saved.isNotEmpty()) _state.value = HomeState(loading = true, rows = saved)
+		if (saved.isNotEmpty()) _state.value = HomeState(loading = !quiet, rows = saved)
 
 		val fields = setOf(ItemFields.OVERVIEW, ItemFields.PRIMARY_IMAGE_ASPECT_RATIO)
 		val libraryRows: List<Pair<HomeRowSpec, suspend () -> List<BaseItemDto>>> = listOfNotNull(
@@ -116,7 +129,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 			val titles = libraryRows.map { it.first.title } + seerrTitles
 			val rows = titles.indices.mapNotNull { i -> if (loaded[i]) slots[i] else shown.firstOrNull { it.title == titles[i] } }
 				.filter { row -> when (row) { is HomeRow.Items -> row.items.isNotEmpty(); is HomeRow.Seerr -> row.items.isNotEmpty() } }
-			_state.value = HomeState(loading = !done, rows = rows)
+			_state.value = HomeState(loading = !done && !quiet, rows = rows)
 		}
 		fun place(i: Int, row: HomeRow?) {
 			synchronized(lock) { slots[i] = row; loaded[i] = true }

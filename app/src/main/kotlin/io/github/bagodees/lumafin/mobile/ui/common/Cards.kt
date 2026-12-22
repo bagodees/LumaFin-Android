@@ -1,5 +1,7 @@
 package io.github.bagodees.lumafin.mobile.ui.common
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,7 +108,12 @@ fun <T> CardRow(title: String, items: List<T>, metrics: Metrics, key: (T) -> Any
 			fontWeight = FontWeight.SemiBold,
 			modifier = Modifier.padding(horizontal = metrics.gutter, vertical = 8.dp),
 		)
-		LazyRow(contentPadding = PaddingValues(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+		val row = rememberLazyListState()
+		// A new first card (just watched, say) comes into view instead of sitting off the left edge, unless
+		// the row has been scrolled along
+		val firstKey = items.firstOrNull()?.let(key)
+		LaunchedEffect(firstKey) { if (row.firstVisibleItemIndex <= 1) row.scrollToItem(0) }
+		LazyRow(state = row, contentPadding = PaddingValues(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 			items(items, key = key) { card(it) }
 		}
 	}

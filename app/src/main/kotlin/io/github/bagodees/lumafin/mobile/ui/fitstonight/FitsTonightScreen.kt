@@ -1,5 +1,6 @@
 package io.github.bagodees.lumafin.mobile.ui.fitstonight
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import android.app.Application
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -31,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -170,7 +172,7 @@ fun FitsTonightScreen(application: LumaFinApplication, viewModel: FitsTonightVie
 		}
 	}
 
-	if (pickingUntil) UntilDialog(now, onDismiss = { pickingUntil = false }) { minutes ->
+	if (pickingUntil) UntilDialog(now, selected = until, onDismiss = { pickingUntil = false }) { minutes ->
 		pickingUntil = false
 		until = minutes
 		settings.setFitsUntil(userId, minutes)
@@ -234,18 +236,22 @@ private fun FitsCard(application: LumaFinApplication, pick: FitsPick, item: Base
 
 /** "Until": a time to finish by, in 15-minute steps over the next 12 hours. */
 @Composable
-private fun UntilDialog(now: LocalTime, onDismiss: () -> Unit, onPicked: (Int) -> Unit) {
+private fun UntilDialog(now: LocalTime, selected: Int, onDismiss: () -> Unit, onPicked: (Int) -> Unit) {
 	val first = ((now.toSecondOfDay() / 60) / 15 + 1) * 15
 	val times = (0 until 48).map { (first + it * 15) % (24 * 60) }
+	// Opens on the time picked last, a little above it so the times before it show too
+	val list = rememberLazyListState(initialFirstVisibleItemIndex = (times.indexOf(selected) - 2).coerceAtLeast(0))
 	AlertDialog(
 		onDismissRequest = onDismiss,
 		title = { Text(stringResource(R.string.fits_until_title)) },
 		text = {
-			LazyColumn {
+			LazyColumn(state = list) {
 				items(times) { minutes ->
 					Text(
 						formatClock(LocalTime.ofSecondOfDay(minutes * 60L)),
 						style = MaterialTheme.typography.bodyLarge,
+						color = if (minutes == selected) LumaFinColors.Accent else Color.Unspecified,
+						fontWeight = if (minutes == selected) FontWeight.SemiBold else null,
 						modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onPicked(minutes) }.padding(horizontal = 8.dp, vertical = 12.dp),
 					)
 				}
