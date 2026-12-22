@@ -86,7 +86,7 @@ fun SignInScreen(viewModel: SignInViewModel = viewModel(), onCancel: (() -> Unit
 			)
 			Spacer(Modifier.height(16.dp))
 			when (val current = step) {
-				is SignInStep.ChooseServer -> ServerStep(current, discovery, guided, viewModel)
+				is SignInStep.ChooseServer -> ServerStep(current, discovery, guided, adding = onCancel != null, viewModel)
 				is SignInStep.ChooseUser -> UserStep(current, guided, viewModel)
 				is SignInStep.Password -> PasswordStep(current, guided, viewModel)
 				is SignInStep.QuickConnect -> QuickConnectStep(current, guided, viewModel)
@@ -121,11 +121,11 @@ private fun Heading(text: String, detail: String? = null) {
 }
 
 @Composable
-private fun ServerStep(step: SignInStep.ChooseServer, discovery: Discovery, guided: Boolean, viewModel: SignInViewModel) {
+private fun ServerStep(step: SignInStep.ChooseServer, discovery: Discovery, guided: Boolean, adding: Boolean, viewModel: SignInViewModel) {
 	var address by rememberSaveable(step.address) { mutableStateOf(step.address) }
 	StepLabel(guided, FirstRunSetup.STEP_SERVER)
 	Heading(
-		stringResource(if (guided) R.string.first_run_find_title else R.string.signin_welcome),
+		stringResource(when { guided -> R.string.first_run_find_title; adding -> R.string.accounts_add_title; else -> R.string.signin_welcome }),
 		stringResource(R.string.first_run_find_caption),
 	)
 
