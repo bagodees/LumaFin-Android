@@ -6,6 +6,7 @@ import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.exception.SecureConnectionException
 import org.jellyfin.sdk.api.client.exception.TimeoutException
 import org.jellyfin.sdk.discovery.RecommendedServerIssue
+import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.model.ServerVersion
 
 class FirstRunSetupTests : FunSpec({
@@ -65,6 +66,15 @@ class FirstRunSetupTests : FunSpec({
 		serverAdditionFailure(mapOf(
 			"http://tv.example" to listOf(RecommendedServerIssue.UnsupportedServerVersion(ServerVersion(10, 7, 0))),
 		)) shouldBe ConnectionFailure.VERSION
+	}
+
+	test("A 12.x server reads as new enough, not too old") {
+		// Jarvis runs Jellyfin 12.4.0; the SDK only flags servers older than its minimum or recommended version
+		val version = ServerVersion.fromString("12.4.0")!!
+		version shouldBe ServerVersion(12, 4, 0)
+		(version >= Jellyfin.minimumVersion) shouldBe true
+		(version >= Jellyfin.apiVersion) shouldBe true
+		ServerVersion.fromString("12.4.0.0")!!.major shouldBe 12
 	}
 
 	test("HTTP answers map to the matching plain-language reason") {
