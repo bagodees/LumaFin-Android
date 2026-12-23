@@ -100,7 +100,9 @@ dependencies {
 	implementation(libs.androidx.activity.compose)
 	implementation(libs.bundles.androidx.lifecycle)
 	implementation(libs.androidx.lifecycle.viewmodel.compose)
-	implementation(libs.bundles.androidx.compose)
+	// Not the shared bundle: it adds a preview activity, meant for Android Studio, that would ship in the app
+	implementation(libs.androidx.compose.foundation)
+	implementation(libs.androidx.compose.ui.graphics)
 	implementation(libs.androidx.compose.material3)
 	implementation(libs.androidx.compose.material3.navigation.suite)
 	implementation(libs.androidx.compose.material3.adaptive)

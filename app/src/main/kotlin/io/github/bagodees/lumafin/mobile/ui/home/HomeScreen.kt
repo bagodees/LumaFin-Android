@@ -3,6 +3,7 @@ package io.github.bagodees.lumafin.mobile.ui.home
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -39,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -87,9 +90,11 @@ fun HomeScreen(
 	PullToRefreshBox(isRefreshing = state.loading && state.rows.isNotEmpty(), onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
 		when {
 			state.loading && state.rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-			state.rows.isEmpty() -> Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-				Text(stringResource(if (state.failed) R.string.home_failed else R.string.home_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+			// The rows from last time can't be opened any more either, so this takes their place
+			state.signInEnded -> Message(stringResource(R.string.home_sign_in_ended)) {
+				Button(onClick = application.sessions::startAdding, modifier = Modifier.padding(top = 16.dp)) { Text(stringResource(R.string.home_sign_in_again)) }
 			}
+			state.rows.isEmpty() -> Message(stringResource(if (state.failed) R.string.home_failed else R.string.home_empty))
 			else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
 				val featured = state.rows.filterIsInstance<HomeRow.Items>().firstOrNull()?.items?.firstOrNull()
 				// The preview needs width; on a phone the rows start right away
@@ -108,6 +113,19 @@ fun HomeScreen(
 						}
 					}
 				}
+			}
+		}
+	}
+}
+
+/** A message in place of the rows. It scrolls, since pulling down to try again only works on something that does. */
+@Composable
+private fun Message(text: String, action: @Composable () -> Unit = {}) {
+	LazyColumn(Modifier.fillMaxSize()) {
+		item {
+			Column(Modifier.fillParentMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+				Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 480.dp))
+				action()
 			}
 		}
 	}

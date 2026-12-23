@@ -159,7 +159,7 @@ private fun DownloadRow(application: LumaFinApplication, download: Download, onD
 			if (download.status == DownloadStatus.DONE && download.positionTicks > 0 && (download.runTimeTicks ?: 0) > 0) Box(
 				Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(2.dp)).background(LumaFinColors.Raised),
 			) {
-				Box(Modifier.fillMaxWidth(download.positionTicks.toFloat() / download.runTimeTicks!!).padding(vertical = 1.5.dp).background(LumaFinColors.Accent))
+				Box(Modifier.fillMaxWidth((download.positionTicks.toFloat() / download.runTimeTicks!!).coerceIn(0f, 1f)).background(LumaFinColors.Accent).padding(vertical = 1.5.dp))
 			}
 		}
 		IconButton(onClick = onDelete) {

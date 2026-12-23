@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older: PINs (TV #98) stay on this device -->
+<!-- Android 11 and older: only the app's settings are backed up. Sign-in tokens stay on this
+     device, and so do the PINs that protect them (TV #98), so a restored phone asks to sign in again. Downloads are left out too: they are
+     large, and their list is no use without the files. Naming one file here leaves out everything else -->
 <full-backup-content>
-    <exclude domain="sharedpref" path="pin_locks.xml" />
+    <include domain="sharedpref" path="settings.xml" />
 </full-backup-content>

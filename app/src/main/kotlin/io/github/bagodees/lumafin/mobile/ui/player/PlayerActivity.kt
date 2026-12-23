@@ -26,6 +26,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.media3.common.C
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -100,7 +102,11 @@ class PlayerActivity : ComponentActivity() {
 
 		// Audio formats the device can't decode (surround, for example) are decoded in the app
 		val renderers = DefaultRenderersFactory(this).setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-		player = ExoPlayer.Builder(this, renderers).build()
+		// Pauses when headphones are unplugged or another app starts playing, and for a call; quieter for a short sound
+		player = ExoPlayer.Builder(this, renderers)
+			.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+			.setHandleAudioBecomingNoisy(true)
+			.build()
 		player.addListener(object : Player.Listener {
 			override fun onPlaybackStateChanged(state: Int) {
 				if (state == Player.STATE_ENDED) onEnded()

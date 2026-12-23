@@ -11,6 +11,8 @@ import io.github.bagodees.lumafin.mobile.R
 import io.github.bagodees.lumafin.mobile.ui.fitstonight.FitsTime
 import io.github.bagodees.lumafin.mobile.ui.fitstonight.FitsTonightRepository
 import io.github.bagodees.lumafin.mobile.ui.fitstonight.pickFits
+import io.github.bagodees.lumafin.mobile.ui.signin.ConnectionFailure
+import io.github.bagodees.lumafin.mobile.ui.signin.classifyConnectionFailure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,7 +46,11 @@ sealed interface HomeRow {
 
 private data class HomeRowSpec(val title: String, val landscape: Boolean)
 
-data class HomeState(val loading: Boolean = true, val rows: List<HomeRow> = emptyList(), val failed: Boolean = false)
+/** [signInEnded]: the server no longer accepts this sign-in (its device was removed, say), so trying again can't help. */
+data class HomeState(val loading: Boolean = true, val rows: List<HomeRow> = emptyList(), val failed: Boolean = false, val signInEnded: Boolean = false)
+
+/** Whether Home failed because the server turned the sign-in away, rather than a connection that may come back. */
+fun signInEnded(error: Throwable) = classifyConnectionFailure(error) == ConnectionFailure.SIGN_IN
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 	private val app = application as LumaFinApplication
@@ -79,7 +85,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 	fun refresh(quiet: Boolean = false) {
 		val api = app.sessions.api ?: return
 		val session = app.sessions.session.value ?: return
-		if (!quiet) _state.value = _state.value.copy(loading = true, failed = false)
+		if (!quiet) _state.value = _state.value.copy(loading = true, failed = false, signInEnded = false)
 		loading?.cancel()
 		loadedRows = rowSettings()
 		loading = viewModelScope.launch {
@@ -91,7 +97,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 			} catch (error: Exception) {
 				Timber.w(error, "Home didn't load")
 				// A quiet refresh that fails keeps the rows already shown
-				_state.value = _state.value.copy(loading = false, failed = !quiet || _state.value.rows.isEmpty())
+				_state.value = _state.value.copy(loading = false, failed = !quiet || _state.value.rows.isEmpty(), signInEnded = signInEnded(error))
 			}
 		}
 	}
@@ -147,18 +153,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 		}
 
 		var failures = 0
+		var firstError: Exception? = null
 		libraryRows.mapIndexed { i, (spec, fetch) ->
 			async {
 				val items = try { fetch() } catch (error: CancellationException) { throw error } catch (error: Exception) {
 					Timber.w(error, "Home row didn't load: ${spec.title}")
-					synchronized(lock) { failures++ }
+					synchronized(lock) { failures++; firstError = firstError ?: error }
 					null
 				}
 				// A row that failed keeps what was shown before, if anything
 				if (items != null) place(i, HomeRow.Items(spec.title, items, spec.landscape))
 			}
 		}.awaitAll()
-		if (failures == libraryRows.size) error("No Home rows loaded")
+		if (failures == libraryRows.size) throw IllegalStateException("No Home rows loaded", firstError)
 		if (failures == 0) cache.write(serverUrl, userId, slots.take(libraryRows.size).filterIsInstance<HomeRow.Items>().filter { it.items.isNotEmpty() })
 
 		// Seerr rows come last, like on the TV, and only when the server has SeerrFin and they're turned on

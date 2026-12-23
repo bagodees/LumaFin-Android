@@ -1,6 +1,5 @@
 package io.github.bagodees.lumafin.mobile.ui.common
 
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,10 +110,11 @@ fun <T> CardRow(title: String, items: List<T>, metrics: Metrics, key: (T) -> Any
 			modifier = Modifier.padding(horizontal = metrics.gutter, vertical = 8.dp),
 		)
 		val row = rememberLazyListState()
-		// A new first card (just watched, say) comes into view instead of sitting off the left edge, unless
-		// the row has been scrolled along
+		// New first cards (just watched, say) come into view instead of sitting off the left edge, unless
+		// the row has been scrolled along. Asked for before the row is laid out again, while its position is
+		// still the old one, so it works however many cards are new
 		val firstKey = items.firstOrNull()?.let(key)
-		LaunchedEffect(firstKey) { if (row.firstVisibleItemIndex <= 1) row.scrollToItem(0) }
+		remember(firstKey) { Snapshot.withoutReadObservation { if (row.firstVisibleItemIndex == 0) row.requestScrollToItem(0) } }
 		LazyRow(state = row, contentPadding = PaddingValues(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 			items(items, key = key) { card(it) }
 		}
