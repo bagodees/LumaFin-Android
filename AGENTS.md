@@ -6,7 +6,11 @@ app). These rules apply to every assistant working here (Claude, ChatGPT/Codex a
 
 ## Follow the roadmap in order
 
-- Read [ROADMAP.md](ROADMAP.md) before starting feature work. It names the current version.
+- The full roadmap is in the private LumaFin-Plans repository (local folder `../LumaFin - Plans`, file
+  `phone/ROADMAP.md`). Read it before starting feature work; it names the current version. If you can't open it,
+  ask the owner.
+- Plans, designs and store notes belong in LumaFin-Plans, not here. [ROADMAP.md](ROADMAP.md) is the short public
+  version.
 - Only work on items in the current version unless the owner approves an exception in the conversation.
 - New ideas go to a later version; don't add them to the version in progress.
 
@@ -19,5 +23,5 @@ app). These rules apply to every assistant working here (Claude, ChatGPT/Codex a
 
 ## Before finishing
 
-- Keep ROADMAP.md in sync with what was done.
+- Keep the private roadmap in sync with what was done.
 - Don't publish releases, store submissions, posts or other public changes without the owner's explicit approval.
